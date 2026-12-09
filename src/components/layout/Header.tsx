@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { useLoader } from "@/providers/LoaderProvider";
 import { cn } from "@/lib/cn";
 import Logo from "./Logo";
 import MenuDropdown from "./MenuDropdown";
@@ -15,15 +14,14 @@ import MenuDropdown from "./MenuDropdown";
 export default function Header() {
   const header = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
-  const { isLoaded } = useLoader();
   const lenis = useLenis();
 
   // Lock page scroll while the menu is open.
   useEffect(() => {
-    if (!lenis || !isLoaded) return;
+    if (!lenis) return;
     if (open) lenis.stop();
     else lenis.start();
-  }, [open, lenis, isLoaded]);
+  }, [open, lenis]);
 
   // Close on Escape.
   useEffect(() => {
@@ -34,7 +32,6 @@ export default function Header() {
 
   useGSAP(
     () => {
-      gsap.set(header.current, { yPercent: -150 });
       ScrollTrigger.create({
         start: 0,
         end: "max",
@@ -45,14 +42,6 @@ export default function Header() {
       });
     },
     { scope: header },
-  );
-
-  // Drop the header in once the preloader lifts.
-  useGSAP(
-    () => {
-      if (isLoaded) gsap.to(header.current, { yPercent: 0, duration: 0.9, delay: 0.8, ease: "back.out(1.4)" });
-    },
-    { dependencies: [isLoaded] },
   );
 
   const goTo = (href: string) => {
@@ -67,8 +56,10 @@ export default function Header() {
 
       <header
         ref={header}
-        className="fixed inset-x-0 top-0 z-[80] flex items-center justify-between px-[clamp(1rem,2.4vw,3rem)] py-[clamp(0.8rem,1.6vw,1.6rem)]"
+        className="fixed inset-x-0 top-0 z-[80] px-[clamp(1rem,2.4vw,3rem)] py-[clamp(0.8rem,1.6vw,1.6rem)]"
       >
+        {/* Drop-in is CSS on this inner row; GSAP hides/shows the outer header on scroll. */}
+        <div className="header-drop flex items-center justify-between">
         <Logo />
 
         <nav className="flex items-center gap-2 md:gap-3">
@@ -112,6 +103,7 @@ export default function Header() {
             </span>
           </button>
         </nav>
+        </div>
       </header>
     </>
   );

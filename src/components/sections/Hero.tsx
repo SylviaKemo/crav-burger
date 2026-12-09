@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { useLoader } from "@/providers/LoaderProvider";
 import { HERO, IMAGES } from "@/data/content";
 import SplitChars from "@/components/ui/SplitChars";
 import Sticker from "@/components/ui/Sticker";
@@ -23,16 +22,12 @@ import Sticker from "@/components/ui/Sticker";
  */
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
-  const { isLoaded } = useLoader();
 
-  // Hidden start state + scroll-linked motion (runs once on mount).
+  // The intro (letters, burger, stickers, copy, CRAV) is pure CSS in
+  // globals.css so it plays from the first paint. GSAP only adds the
+  // scroll-linked motion here.
   useGSAP(
     () => {
-      gsap.set(".hero-title .char", { yPercent: 115, rotate: 6 });
-      gsap.set(".hero-burger-inner", { scale: 0.4, rotate: -25, autoAlpha: 0 });
-      gsap.set(".hero-sticker", { scale: 0, autoAlpha: 0 });
-      gsap.set(".hero-copy", { y: 40, autoAlpha: 0 });
-
       const scroll = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
       gsap.to(".hero-burger", { yPercent: 8, rotate: 6, ease: "none", scrollTrigger: scroll });
       gsap.to(".hero-title-left", { xPercent: -18, ease: "none", scrollTrigger: scroll });
@@ -47,26 +42,8 @@ export default function Hero() {
         duration: 0.8,
         scrollTrigger: { trigger: ".hero-badge", start: "top 92%" },
       });
-
-      // CRAV rises out of its clip as part of the intro.
-      gsap.set(".hero-brand .char", { yPercent: 130 });
     },
     { scope: root },
-  );
-
-  // Intro once the preloader lifts.
-  useGSAP(
-    () => {
-      if (!isLoaded) return;
-      gsap
-        .timeline({ delay: 0.35 })
-        .to(".hero-title .char", { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.045, ease: "back.out(1.5)" })
-        .to(".hero-burger-inner", { scale: 1, rotate: 0, autoAlpha: 1, duration: 1.3, ease: "elastic.out(1, 0.6)" }, 0.25)
-        .to(".hero-sticker", { scale: 1, autoAlpha: 1, duration: 0.7, stagger: 0.15, ease: "back.out(3)" }, 0.9)
-        .to(".hero-copy", { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.1 }, 0.9)
-        .to(".hero-brand .char", { yPercent: 0, duration: 0.9, stagger: 0.07, ease: "back.out(1.8)" }, 0.8);
-    },
-    { scope: root, dependencies: [isLoaded] },
   );
 
   return (
@@ -92,7 +69,7 @@ export default function Hero() {
                 alt="Smashed cheeseburger with cartoon eyes"
                 width={1080}
                 height={856}
-                priority
+                preload
                 sizes="(min-width: 1024px) 54vw, (min-width: 768px) 64vw, 90vw"
                 className="soft-shadow h-auto w-full"
               />

@@ -54,8 +54,6 @@ export const FOOTER_LINKS: NavLink[] = [
   { label: "Contact", href: "#contact" },
 ];
 
-export const PRELOADER_TEXT = "Preparing to serve the CRAV masterpiece!";
-
 export const HERO = {
   titleLeft: "THE",
   titleRight: "BURGER",
@@ -114,6 +112,22 @@ export const CATALOGUE = {
     { name: "Mushroom Swiss Burger", price: 1600, image: "/images/menu/mushroom-swiss.webp", time: "11–13 min", bun: "Sesame", patty: "Beef", spice: "Mild", calories: 780, protein: "33G" },
   ] satisfies MenuItem[],
 };
+
+/**
+ * Ordering. Checkout sends the order to the restaurant on WhatsApp and the
+ * customer pays on delivery / at pickup.
+ */
+export const ORDER = {
+  /** Restaurant WhatsApp number, international format, digits only. PLACEHOLDER: replace with the real one. */
+  whatsapp: "254700000000",
+  /** Flat delivery fee in KSh; pickup is free. */
+  deliveryFee: 200,
+  pickupAddress: "CRAV, Westlands, Nairobi",
+  hours: "Open daily · 11am – late",
+  payments: ["M-Pesa", "Cash"] as const,
+};
+
+export type PaymentMethod = (typeof ORDER.payments)[number];
 
 export const FEEL = {
   sticker: "Feel It",

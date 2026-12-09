@@ -152,10 +152,22 @@ export default function Footer() {
         loops = drops.map((el, i) => toss(el, i, i * STAGGER));
       });
 
+      // Measuring the letters (a canvas per letter) is the costly part, so it
+      // waits until the footer is getting close instead of running at page load.
+      let built = false;
+      const rebuild = () => built && build();
       gsap.set(drops, { autoAlpha: 0 });
-      document.fonts.ready.then(build);
-      ScrollTrigger.addEventListener("refresh", build);
-      reduced.addEventListener("change", build);
+      ScrollTrigger.create({
+        trigger: stage,
+        start: "top bottom+=60%",
+        once: true,
+        onEnter: () => {
+          built = true;
+          document.fonts.ready.then(build);
+        },
+      });
+      ScrollTrigger.addEventListener("refresh", rebuild);
+      reduced.addEventListener("change", rebuild);
       ScrollTrigger.create({
         trigger: stage,
         start: "top bottom",
@@ -175,8 +187,8 @@ export default function Footer() {
       });
 
       return () => {
-        ScrollTrigger.removeEventListener("refresh", build);
-        reduced.removeEventListener("change", build);
+        ScrollTrigger.removeEventListener("refresh", rebuild);
+        reduced.removeEventListener("change", rebuild);
         loops.forEach((l) => l.kill());
       };
     },

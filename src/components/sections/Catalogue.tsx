@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { CATALOGUE, type MenuItem } from "@/data/content";
+import { useCart } from "@/lib/cart";
 import SplitChars from "@/components/ui/SplitChars";
 import Sticker from "@/components/ui/Sticker";
 
@@ -16,12 +17,13 @@ const CHECKER = {
 
 /**
  * "OUR FINEST BURGER PICKS": menu catalogue. White cards with a checker band
- * behind each burger, a yellow + that adds to the floating cart, and a frosted
+ * behind each burger, a yellow + that adds it to the order (see CartButton /
+ * CartDrawer), and a frosted
  * "quick details" panel that slides up on hover / focus.
  */
 export default function Catalogue() {
   const root = useRef<HTMLElement>(null);
-  const [count, setCount] = useState(0);
+  const cart = useCart();
 
   const { contextSafe } = useGSAP(
     () => {
@@ -55,25 +57,13 @@ export default function Catalogue() {
           .from(card.querySelector(".cat-burger"), { yPercent: -40, scale: 0.6, autoAlpha: 0, duration: 0.9, ease: "bounce.out" }, 0.25)
           .from(card.querySelector(".cat-add"), { scale: 0, rotate: -180, duration: 0.6, ease: "back.out(2.5)" }, 0.45);
       });
-
-      // Floating cart only shows while the catalogue is on screen.
-      gsap.set(".cat-cart", { scale: 0, autoAlpha: 0 });
-      gsap.to(".cat-cart", {
-        scale: 1,
-        autoAlpha: 1,
-        duration: 0.5,
-        ease: "back.out(2)",
-        scrollTrigger: { trigger: ".cat-grid", start: "top 80%", end: "bottom 40%", toggleActions: "play reverse play reverse" },
-      });
     },
     { scope: root },
   );
 
-  const add = contextSafe((button: HTMLElement) => {
-    setCount((c) => c + 1);
+  const add = contextSafe((button: HTMLElement, name: string) => {
+    cart.add(name);
     gsap.fromTo(button, { scale: 0.7, rotate: 0 }, { scale: 1, rotate: 90, duration: 0.5, ease: "back.out(3)" });
-    gsap.fromTo(".cat-cart", { rotate: -12 }, { rotate: 0, duration: 0.6, ease: "elastic.out(1.2, 0.4)" });
-    gsap.fromTo(".cat-cart-badge", { scale: 1.8 }, { scale: 1, duration: 0.5, ease: "back.out(3)" });
   });
 
   return (
@@ -100,30 +90,19 @@ export default function Catalogue() {
       {/* Cards */}
       <ul className="cat-grid grid gap-[2.2vw] max-md:gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {CATALOGUE.items.map((item) => (
-          <MenuCard key={item.name} item={item} onAdd={add} />
+          <MenuCard
+            key={item.name}
+            item={item}
+            inBag={cart.items.find((i) => i.name === item.name)?.qty ?? 0}
+            onAdd={(el) => add(el, item.name)}
+          />
         ))}
       </ul>
-
-      {/* Floating cart */}
-      <a
-        href="#contact"
-        aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
-        className="cat-cart fixed bottom-[3vh] right-[2.4vw] z-40 grid size-[clamp(3.5rem,4.2vw,5rem)] place-items-center rounded-full bg-crav-red text-white shadow-[0_6px_18px_rgb(0_0_0/0.25)]"
-      >
-        <svg viewBox="0 0 24 24" className="w-[48%]" fill="currentColor" aria-hidden>
-          <path d="M3 4h2.2l2.3 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L21 8H7.1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="10" cy="19.5" r="1.6" />
-          <circle cx="17" cy="19.5" r="1.6" />
-        </svg>
-        <span className="cat-cart-badge absolute -right-[6%] -top-[6%] grid size-[38%] place-items-center rounded-full bg-crav-yellow font-display text-[clamp(0.9rem,1vw,1.2rem)] leading-none text-ink">
-          {count}
-        </span>
-      </a>
     </section>
   );
 }
 
-function MenuCard({ item, onAdd }: { item: MenuItem; onAdd: (el: HTMLElement) => void }) {
+function MenuCard({ item, inBag, onAdd }: { item: MenuItem; inBag: number; onAdd: (el: HTMLElement) => void }) {
   return (
     <li
       tabIndex={0}
@@ -131,7 +110,7 @@ function MenuCard({ item, onAdd }: { item: MenuItem; onAdd: (el: HTMLElement) =>
     >
       <button
         type="button"
-        aria-label={`Add ${item.name} to cart`}
+        aria-label={`Add ${item.name} to your order${inBag ? ` (${inBag} in bag)` : ""}`}
         onClick={(e) => onAdd(e.currentTarget)}
         className="cat-add absolute right-[7%] top-[6%] z-20 grid size-[10%] place-items-center rounded-full bg-crav-yellow text-white transition-colors hover:bg-crav-red"
       >
@@ -139,6 +118,12 @@ function MenuCard({ item, onAdd }: { item: MenuItem; onAdd: (el: HTMLElement) =>
           <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         </svg>
       </button>
+
+      {inBag > 0 && (
+        <span className="absolute left-[7%] top-[6%] z-20 rounded-full bg-crav-yellow px-[0.8em] py-[0.35em] font-display text-[clamp(1rem,1.2vw,1.4rem)] uppercase leading-none text-ink">
+          {inBag} in bag
+        </span>
+      )}
 
       {/* Checker band + burger */}
       <div className="relative flex-1">

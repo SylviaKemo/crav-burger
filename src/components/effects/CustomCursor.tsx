@@ -50,6 +50,7 @@ export default function CustomCursor() {
       };
 
       const tick = () => {
+        if (!visible) return; // nothing to draw until the pointer is on the page
         const ratio = gsap.ticker.deltaRatio();
         points.forEach((p, i) => {
           const lead = i === 0 ? target : points[i - 1];
@@ -92,7 +93,6 @@ export default function CustomCursor() {
             width={img.width}
             height={img.height}
             sizes="48px"
-            priority
             className="h-[78%] w-[78%] object-contain"
           />
         </div>
