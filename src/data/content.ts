@@ -118,8 +118,8 @@ export const CATALOGUE = {
  * customer pays on delivery / at pickup.
  */
 export const ORDER = {
-  /** Restaurant WhatsApp number, international format, digits only. PLACEHOLDER: replace with the real one. */
-  whatsapp: "254700000000",
+  /** Restaurant WhatsApp number, international format, digits only (+254 724 582 811). */
+  whatsapp: "254724582811",
   /** Flat delivery fee in KSh; pickup is free. */
   deliveryFee: 200,
   pickupAddress: "CRAV, Westlands, Nairobi",

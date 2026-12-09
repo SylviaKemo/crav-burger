@@ -78,7 +78,7 @@ src/
 3. **Your details**: name, Kenyan mobile number, delivery (address) or pickup, pay with M-Pesa or cash on delivery / pickup, optional notes. Name, phone and address are remembered on that device for next time.
 4. **Send order on WhatsApp** opens WhatsApp with the full order (items, totals, customer details, order number like `CRV-7K2QF`) addressed to the restaurant. The customer just hits send.
 
-Settings live in `ORDER` in `src/data/content.ts`: the restaurant's WhatsApp number (**currently a placeholder, `254700000000`: replace it**), the delivery fee, the pickup address and opening hours. Prices are the `price` values in `CATALOGUE`.
+Settings live in `ORDER` in `src/data/content.ts`: the restaurant's WhatsApp number (`254724582811`), the delivery fee, the pickup address and opening hours. Prices are the `price` values in `CATALOGUE`.
 
 ## Editing content
 
